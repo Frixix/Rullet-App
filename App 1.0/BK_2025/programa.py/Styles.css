@@ -1,0 +1,52 @@
+/* styles.css */
+body {
+    background-color: black;
+    color: gold;
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  
+  .container {
+    text-align: center;
+    background-color: #111;
+    border: 2px solid gold;
+    border-radius: 12px;
+    padding: 40px;
+    width: 400px;
+    box-shadow: 0 0 15px gold;
+  }
+  
+  .title {
+    font-size: 32px;
+    color: #00ff88;
+  }
+  
+  .input-section input {
+    padding: 10px;
+    margin: 10px 0;
+    width: 80%;
+    font-size: 16px;
+    border: 1px solid gold;
+    border-radius: 6px;
+    background-color: #222;
+    color: gold;
+  }
+  
+  .input-section button {
+    background-color: black;
+    color: gold;
+    border: 2px solid gold;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  
+  .output {
+    margin-top: 20px;
+    font-size: 18px;
+  }
+  
