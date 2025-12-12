@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ruleta web - Demo</title>
+  <meta name="description" content="Aplicación web para simular la probabilidad de la ruleta">
+  <link rel="stylesheet" href="styles.css">
+  <!-- main.js debe contener la lógica; usamos `defer` para que se ejecute cuando el DOM esté listo -->
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header role="banner" class="site-header">
+    <div class="container">
+      <h1 id="app-title">🌀 Ruleta Web — Demo</h1>
+      <p id="app-subtitle">Versión 1.01</p>
+    </div>
+  </header>
+
+  <main role="main" class="container">
+    <!-- Panel de configuración -->
+    <section id="config-panel" aria-labelledby="config-title">
+      <h2 id="config-title">Configuración</h2>
+
+      <form id="config-form" aria-describedby="config-help">
+        <div id="config-help" class="sr-only">Configuración del tipo de ruleta</div>
+
+        <label for="select-oponente">Tipo de oponente</label>
+        <select id="select-oponente" name="oponente">
+          <option value="">-- Selecciona --</option>
+          <option value="humanos">VS humanos</option>
+          <option value="maquina">VS máquina</option>
+        </select>
+
+        <label for="select-simulacion">Simulación / Martingala</label>
+        <select id="select-simulacion" name="simulacion">
+          <option value="sin">Sin simulación</option>
+          <option value="conteo">Conteo básico</option>
+          <option value="escalonada">Martingala escalonada</option>
+        </select>
+
+        <label for="select-apuesta">Valor de apuesta</label>
+        <select name="apuesta" id="select-apuesta">
+          <option value="200">200</option>
+          <option value="500">500</option>
+          <option value="1000" selected>1000</option>
+          <option value="2000">2000</option>
+          <option value="5000">5000</option>
+          <option value="10000">10000</option>
+        </select>
+
+        <div class="config-actions">
+          <button type="button" id="btn-guardar-config">Guardar configuración</button>
+          <button type="button" id="btn-ir-menu-ruleta">Ir al menú de la ruleta</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Menú principal -->
+    <section id="ruleta-menu" aria-labelledby="ruleta-menu-title" hidden>
+      <h2 id="ruleta-menu-title">Menú Ruleta</h2>
+      <div class="grid-3">
+        <button data-action="ingresar-numero">1. Ingresar número</button>
+        <button data-action="cargar-archivo">2. Cargar números desde archivo</button>
+        <button data-action="estadisticas-colores">3. Ver estadísticas de colores</button>
+        <button data-action="top-numeros">4. Top 15 números</button>
+        <button data-action="simulacion-archivo">6. Simulación desde archivo</button>
+        <button data-action="prediccion-ultimos-5">7. Predicción últimos 5</button>
+        <button data-action="prediccion-par-impar">8. Predicción par/impar</button>
+        <button data-action="ver-historial">9. Ver historial</button>
+        <button data-action="estado-bd">10. Estado BD (opcional)</button>
+      </div>
+
+      <!-- Panel de info rápida (visible en el menú; puedes moverlo dentro de #ingresar-numero si lo prefieres) -->
+      <div id="info-rapida" class="info-panel" aria-live="polite" style="margin-top:12px;">
+        <div id="estado-patron" class="info-row"><strong>Patrón:</strong> <span id="patron-text">Sin actividad</span></div>
+        <div id="prediccion-color" class="info-row"><strong>Predicción color (patrón):</strong> <span id="pred-color-text">—</span></div>
+        <div id="prediccion-paridad" class="info-row"><strong>Predicción par/impar:</strong> <span id="pred-par-text">—</span></div>
+        <div id="apuesta-recomendada" class="info-row"><strong>Apuesta recomendada:</strong> <span id="apuesta-text">—</span></div>
+        <div id="accion-sugerida" class="info-row"><strong>Acción sugerida:</strong> <span id="accion-text">—</span></div>
+      </div>
+
+      <p class="muted">Usa los botones para navegar entre secciones</p>
+    </section>
+
+    <!-- Ingresar número -->
+    <section id="ingresar-numero" aria-labelledby="ingresar-numero-title" hidden>
+      <h2 id="ingresar-numero-title">Ingresar número de la ruleta</h2>
+      <p>Haz clic en un número o ingrésalo manualmente:</p>
+
+      <div class="manual-input">
+        <label for="input-numero">Número (0–36)</label>
+        <input id="input-numero" type="number" min="0" max="36" inputmode="numeric" />
+        <button id="btn-enviar-numero" type="button">Enviar</button>
+      </div>
+
+      <!-- Mapa de colores (JSON) - necesario para que main.js lea los colores -->
+      <script type="application/json" id="ruleta-colores-data">
+{
+  "0":"verde","1":"rojo","2":"negro","3":"rojo","4":"negro","5":"rojo","6":"negro","7":"rojo","8":"negro","9":"rojo","10":"negro",
+  "11":"negro","12":"rojo","13":"negro","14":"rojo","15":"negro","16":"rojo","17":"negro","18":"rojo","19":"rojo","20":"negro",
+  "21":"rojo","22":"negro","23":"rojo","24":"negro","25":"rojo","26":"negro","27":"rojo","28":"negro","29":"negro","30":"rojo",
+  "31":"negro","32":"rojo","33":"negro","34":"rojo","35":"negro","36":"rojo"
+}
+      </script>
+
+      <!-- Lugar donde JS inyectará los 37 botones -->
+      <div id="botones-insert" role="grid" aria-label="Números de la ruleta"></div>
+
+      <div id="numeros-seleccionados" aria-live="polite" class="historial-inline"></div>
+
+      <div class="actions-row">
+        <button id="btn-exportar-csv" type="button">Exportar CSV</button>
+        <button id="btn-volver-menu" type="button">Volver al Menú</button>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section id="historial" aria-labelledby="historial-title" hidden>
+      <h2 id="historial-title">Historial de números</h2>
+      <table id="historial-table" aria-describedby="historial-desc">
+        <caption id="historial-desc">Últimas entradas procesadas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Color</th>
+            <th scope="col">Saldo</th>
+            <th scope="col">Próx. Patrón</th>
+            <th scope="col">Acierto</th>
+            <th scope="col">Apuesta</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="actions-row">
+        <button id="btn-guardar-historial">Guardar historial (local)</button>
+        <button id="btn-descargar-historial">Descargar historial</button>
+        <button id="btn-volver-historial">Volver</button>
+      </div>
+    </section>
+
+    <!-- Estadísticas -->
+    <section id="estadisticas" aria-labelledby="estadisticas-title" hidden>
+      <h2 id="estadisticas-title">Estadísticas de colores</h2>
+      <p id="estadisticas-desc">Distribución de colores (rojo / negro / verde).</p>
+      <canvas id="chart-colors" width="400" height="300" role="img" aria-label="Gráfico de colores"></canvas>
+
+      <div class="totals" aria-hidden="false">
+        <span id="total-rojo">Rojos: 0</span>
+        <span id="total-negro">Negros: 0</span>
+        <span id="total-verde">Verdes: 0</span>
+      </div>
+
+      <div class="actions-row">
+        <button id="btn-volver-estadisticas">Volver</button>
+      </div>
+    </section>
+
+    <!-- Top 15 -->
+    <section id="top-numeros" aria-labelledby="top-numeros-title" hidden>
+      <h2 id="top-numeros-title">Top 15 números más frecuentes</h2>
+      <ol id="top-list"></ol>
+      <div class="actions-row">
+        <button id="btn-volver-top">Volver</button>
+      </div>
+    </section>
+
+    <!-- Simulación desde archivo -->
+    <section id="simulacion-archivo" aria-labelledby="simulacion-archivo-title" hidden>
+      <h2 id="simulacion-archivo-title">Simulación desde archivo</h2>
+      <p>Selecciona un archivo .txt con números (0–36) separados por comas o saltos de línea.</p>
+      <input id="input-file" type="file" accept=".txt" />
+      <div class="actions-row">
+        <button id="btn-procesar-simulacion" type="button">Procesar Simulación</button>
+        <button id="btn-volver-simulacion">Volver</button>
+      </div>
+      <div id="simulacion-resultados">
+        <table id="tabla-simulacion">
+          <thead><tr><th>N°</th><th>Color</th><th>Saldo</th><th>Acierto</th><th>Apuesta</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Predicciones -->
+    <section id="predicciones" aria-labelledby="predicciones-title" hidden>
+      <h2 id="predicciones-title">Predicciones</h2>
+      <div id="ultimos-5" class="inline-cards"></div>
+      <div id="prediccion-result"></div>
+      <div class="actions-row">
+        <button id="btn-volver-prediccion">Volver</button>
+      </div>
+    </section>
+
+    <!-- Estado BD -->
+    <section id="estado-bd" aria-labelledby="estado-bd-title" hidden>
+      <h2 id="estado-bd-title">Estado Base de Datos</h2>
+      <p id="bd-info">Aquí se mostrará información si conectas con un backend.</p>
+      <div class="actions-row">
+        <button id="btn-volver-bd">Volver</button>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo" class="site-footer">
+    <div class="container">
+      <small>Hecho por Robinson (versión demo).</small>
+    </div>
+  </footer>
+
+  <!-- Templates reutilizables -->
+  <template id="historial-row-template">
+    <tr>
+      <td class="col-num"></td>
+      <td class="col-color"></td>
+      <td class="col-saldo"></td>
+      <td class="col-prox"></td>
+      <td class="col-acierto"></td>
+      <td class="col-apuesta"></td>
+    </tr>
+  </template>
+
+  <template id="top-item-template">
+    <li class="top-item"><strong class="num">#</strong> - <span class="count">0</span> veces</li>
+  </template>
+</body>
+</html>

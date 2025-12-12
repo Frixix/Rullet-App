@@ -1,0 +1,411 @@
+/* ========== Variables ========== */
+:root{
+  --bg: #111214;            /* fondo general */
+  --panel: #1f1f22;         /* paneles y cards */
+  --muted: #9aa0a6;         /* texto secundario */
+  --accent: #f2c94c;        /* acento (amarillo tenue) */
+  --success: #43a047;       /* verde */
+  --danger:  #e53935;       /* rojo */
+  --info:    #1e88e5;       /* azul (para negro visual) */
+  --card-radius: 12px;
+  --gap: 12px;
+  --glass: rgba(255,255,255,0.03);
+  --glass-2: rgba(255,255,255,0.02);
+  --shadow: 0 6px 18px rgba(0,0,0,0.5);
+  --accent-contrast: #111214;
+}
+
+/* ========== Reset ligero ========== */
+* { box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg,var(--bg) 0%, #0b0b0b 100%);
+  color: #f5f5f5;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.45;
+  padding: 20px;
+}
+
+/* ========== Layout container ========== */
+.container{
+  max-width:1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ========== Header & Footer ========== */
+.site-header, .site-footer{
+  background: linear-gradient(180deg,var(--panel), #151515);
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom:16px;
+}
+.site-header h1{
+  margin:0 0 4px 0;
+  font-size:1.25rem;
+  letter-spacing: -0.5px;
+}
+.site-header p{
+  margin:0;
+  color:var(--muted);
+  font-size:0.95rem;
+}
+
+/* ========== Sections ========== */
+main > section{
+  background: linear-gradient(180deg,var(--glass), var(--glass-2));
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+
+/* Headings inside sections */
+main h2{
+  margin:0 0 10px 0;
+  font-size:1.05rem;
+}
+
+/* ========== Form controls ========== */
+label{ display:block; margin:10px 0 6px; color:var(--muted); font-size:0.9rem; }
+select, input[type="number"], input[type="file"]{
+  width:100%;
+  padding:8px 10px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.04);
+  color:inherit;
+  border-radius:8px;
+  outline:none;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+select:focus, input[type="number"]:focus{
+  box-shadow: 0 0 0 4px rgba(242,201,76,0.08);
+  border-color: rgba(242,201,76,0.35);
+}
+
+/* ========== Buttons (general) ========== */
+button{
+  background: #2f2f33;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight:600;
+  transition: transform .08s ease, box-shadow .12s ease, background .12s ease;
+}
+button:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+button:active{ transform: translateY(0); }
+button:focus{ outline: 3px solid rgba(242,201,76,0.12); outline-offset: 2px; }
+
+/* Small helper for action rows */
+.actions-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+
+/* .muted text */
+.muted{ color:var(--muted); font-size:0.9rem; }
+
+/* ========== Grid 3 (menu buttons) ========== */
+.grid-3{
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: var(--gap);
+}
+@media (max-width:720px){
+  .grid-3{ grid-template-columns: repeat(2,1fr); }
+}
+
+/* ========== Ruleta buttons grid ========== */
+
+/* container where the 37 botones will be injected */
+#botones-insert{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:8px;
+  justify-items:center;
+  align-items:center;
+}
+
+/* For smaller screens switch layout to responsive auto-fit */
+@media (max-width:640px){
+  #botones-insert{
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  }
+}
+
+/* Each number button */
+.ruleta-btn{
+  width:56px;
+  height:56px;
+  border-radius:10px;
+  font-weight:700;
+  font-size:16px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+  border: 2px solid rgba(0,0,0,0.35);
+  transition: transform .09s ease, filter .12s ease;
+  user-select:none;
+}
+
+/* Hover & focus */
+.ruleta-btn:hover{ transform: translateY(-4px) scale(1.02); filter:brightness(1.06); }
+.ruleta-btn:focus{ outline: 3px solid rgba(255,255,255,0.06); outline-offset: 2px; }
+
+/* Color classes (usa los mismos nombres que en tu data-color) */
+.color-rojo{
+  background: linear-gradient(180deg, #c62828, #b71c1c);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(198,40,40,0.25);
+}
+.color-negro{
+  background: linear-gradient(180deg, #212121, #141414);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.02);
+}
+.color-verde{
+  background: linear-gradient(180deg, #2e7d32, #1b5e20);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(46,125,50,0.22);
+}
+
+/* fallback for unknown color */
+.color-desconocido{
+  background: linear-gradient(180deg, #616161, #424242);
+  color: #fff;
+}
+
+/* Last numbers inline history */
+.historial-inline{
+  margin-top:12px;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+/* small pill for selected number */
+.historial-inline button{
+  height:30px;
+  min-width:34px;
+  padding:6px;
+  font-size:13px;
+  border-radius:8px;
+  box-shadow:none;
+}
+
+/* ========== Table estilos (historial / simulación) ========== */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  background: transparent;
+}
+#historial-table thead th{
+  text-align:left;
+  padding:10px 8px;
+  font-weight:700;
+  color:var(--muted);
+  font-size:0.9rem;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+#historial-table tbody td{
+  padding:10px 8px;
+  border-bottom:1px dashed rgba(255,255,255,0.03);
+  font-size:0.95rem;
+  color: #9b5a5a;
+}
+#historial-table tbody tr:nth-child(even){ background: rgba(255,255,255,0.02); }
+#historial-table tbody tr:nth-child(odd){ background: rgba(0,0,0,0.02); }
+
+/* Small badges for acierto/no acierto */
+.badge{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:0.8rem;
+  font-weight:700;
+}
+.badge-yes{ background: rgba(67,160,71,0.14); color:var(--success); border:1px solid rgba(67,160,71,0.18); }
+.badge-no{  background: rgba(229,57,53,0.08); color:var(--danger); border:1px solid rgba(229,57,53,0.12); }
+.badge-na{  background: rgba(255,255,255,0.02); color:var(--muted); border:1px solid rgba(255,255,255,0.03); }
+
+/* ========== Chart area ========== */
+#chart-colors{
+  display:block;
+  max-width:700px;
+  margin: 8px auto 0;
+  background: transparent;
+  border-radius: 8px;
+  padding:6px;
+}
+
+
+/* Opciones dentro de los select */
+select option {
+  background: var(--panel);   /* mismo color del panel */
+  color: #fff;                /* texto blanco */
+}
+/* Opcional: efecto hover en la lista desplegable */
+select option:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+
+/* Totals section near chart */
+.totals{
+  margin-top:10px;
+  display:flex;
+  gap:16px;
+  justify-content:center;
+  color:var(--muted);
+  font-weight:600;
+}
+.totals span{ font-size:0.95rem; }
+
+/* ========== Top list ========== */
+#top-list{
+  margin: 8px 0;
+  padding-left: 18px;
+  color:#eaeaea;
+}
+#top-list li{ margin:6px 0; }
+
+/* ========== Predicciones (cards) ========== */
+.inline-cards{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.inline-cards .card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:10px;
+  padding:10px;
+  min-width:70px;
+  text-align:center;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.35);
+}
+
+/* ========== Small helpers ========== */
+.sr-only{
+  position:absolute !important;
+  width:1px; height:1px;
+  padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0);
+  border:0;
+}
+
+/* ========== Responsive (tablet and desktop) ========== */
+@media (min-width:900px){
+  main{ display:grid; grid-template-columns: 1fr; gap:18px; }
+  .container{ padding:20px; }
+}
+
+/* ========== Optional: Light theme toggle (you can add a JS class .light-theme on body) ========== */
+body.light-theme{
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --muted: #60656b;
+  --glass: rgba(0,0,0,0.02);
+  color:#111;
+}
+body.light-theme .ruleta-btn{ color:#111; }
+
+
+/* ====== Info-rapida: cajota moderna ====== */
+#info-rapida.info-cajota {
+  display: block;
+  width: 100%;
+  max-width: 540px;                 /* ancho "cajota" en pantallas grandes */
+  margin: 12px 0 0;                 /* separación respecto al contenido */
+  padding: 18px 18px 18px 18px;
+  border-radius: 18px;              /* aspecto redondeado grande */
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  box-shadow: 0 18px 40px rgba(2,6,23,0.65), inset 0 1px 0 rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  backdrop-filter: blur(6px) saturate(120%); /* opcional, elegante */
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  transition: transform .34s cubic-bezier(.2,.9,.3,1), opacity .28s ease, box-shadow .28s ease;
+  transform-origin: top left;
+  opacity: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Barra de acento lateral */
+#info-rapida.info-cajota::before{
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--accent), #f59e0b);
+  border-top-left-radius: 18px;
+  border-bottom-left-radius: 18px;
+  box-shadow: 0 4px 18px rgba(242,201,76,0.12);
+}
+
+/* Contenido: filas más espaciadas y legibles */
+#info-rapida.info-cajota .info-row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:6px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.02);
+}
+#info-rapida.info-cajota .info-row:last-child{ border-bottom: none; }
+
+/* Títulos y valores */
+#info-rapida.info-cajota .info-row strong { width: 180px; font-weight:700; color: #f7f7f7; font-size:0.95rem; }
+#info-rapida.info-cajota .info-row span { color: var(--muted); font-weight:600; }
+
+/* Estado destacado (cuando hay una recomendación positiva) */
+#info-rapida.info-cajota.reco-strong {
+  box-shadow: 0 20px 50px rgba(246,190,60,0.08), 0 2px 6px rgba(0,0,0,0.45);
+  border-color: rgba(242,201,76,0.18);
+  transform: translateY(-4px) scale(1.005);
+}
+
+/* Efecto "entrada / pulso" (aplica cuando se actualiza) */
+#info-rapida.info-cajota.flash {
+  animation: cajota-pop 520ms cubic-bezier(.2,.9,.3,1);
+}
+@keyframes cajota-pop {
+  0%   { transform: translateY(8px) scale(.995); opacity: 0; }
+  40%  { transform: translateY(-6px) scale(1.01); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Pequeña etiqueta visual para la acción sugerida (más prominente) */
+#info-rapida.info-cajota #accion-text {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:10px;
+  background: rgba(255,255,255,0.02);
+  color: var(--accent);
+  font-weight:700;
+  box-shadow: inset 0 -2px 6px rgba(0,0,0,0.25);
+}
+
+/* Responsivo: en pantallas pequeñas ocupa todo el ancho y reduce padding */
+@media (max-width:640px) {
+  #info-rapida.info-cajota { max-width: 100%; padding: 12px; border-radius:12px; }
+  #info-rapida.info-cajota .info-row strong { width: 120px; font-size:0.9rem; }
+}
+
+/* Respetar preferencia de reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+  #info-rapida.info-cajota, #info-rapida.info-cajota.flash {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}
+
